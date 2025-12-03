@@ -56,6 +56,32 @@ npm run dev
 
 The service will be available at `http://localhost:3000`
 
+### Docker
+
+Make sure you have a `.env` file with all required environment variables (see Installation section).
+
+**Run with Docker Compose:**
+```bash
+docker compose up
+```
+
+This will build and start the service. The service will be available at `http://localhost:3000`
+
+**Run in detached mode:**
+```bash
+docker compose up -d
+```
+
+**Stop the service:**
+```bash
+docker compose down
+```
+
+**View logs:**
+```bash
+docker compose logs -f
+```
+
 ## 📡 API Endpoints
 
 ### POST `/scan-mercado-libre`
