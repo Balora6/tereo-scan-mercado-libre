@@ -23,4 +23,7 @@ export interface IListingResponse {
   officialStoreId: string;
   unitsAvailable: number;
   data_from_json?: string[];
+  item_condition_json?: string[];
+  itemCondition?: string;
+  description?: string;
 }

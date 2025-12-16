@@ -3,6 +3,21 @@ import { buildSingleListingBody } from "../utils/helpers.ts";
 import { OxylabsProvider } from "../../providers/oxylabs/oxylabs-provider.ts";
 import { listingSchema } from "../utils/validations.ts";
 import { type Request } from "express";
+
+function cleanText(text: string): string {
+  return text?.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim() || "";
+}
+
+function getItemCondition(listing: any): string | null {
+  try {
+    const json = JSON.parse(listing?.item_condition_json?.[0] || "{}");
+    return json?.pageState?.initialState?.components?.track?.melidata_event?.event_data?.item_condition ?? null;
+  } catch (e) {
+    console.error('Error parsing JSON:', e);
+    return null;
+  }
+}
+
 export const buildSingleListing = async (
   req: Request,
   marketplaceId: string,
@@ -20,6 +35,7 @@ export const buildSingleListing = async (
       return null;
     }
     let brand = null, sku = null;
+    const condition = getItemCondition(listing);
     if (listing.data_from_json?.[0]) {
       const parsedJson = JSON.parse(listing.data_from_json[0]);
       brand = parsedJson.brand ?? null;
@@ -44,6 +60,9 @@ export const buildSingleListing = async (
       brandId,
       unitsAvailable: Number(listing?.unitsAvailable) || 1,
       sellerId: listing.sellerId || listing.officialStoreId,
+      itemCondition: condition || "",
+      description: cleanText(listing?.description?.[0] || ""),
+
     } as IListingResponse;
     return parsedResult;
   } catch (error) {
